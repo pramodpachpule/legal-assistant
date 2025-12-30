@@ -1,0 +1,43 @@
+flowchart TD
+    U[User]
+    F[Frontend<br/>Streamlit]
+    API[API and Orchestration Layer]
+    AG[Tool Calling Legal Agent]
+    QW[Query Rewriter]
+    LLM1[LLM<br/>Reasoning and Tool Selection]
+    TOOLS[get_legal_documents Tool]
+    RET[Retriever]
+    EMB[Embedding Service]
+    VS[Vector Store<br/>Pinecone]
+    LLM2[LLM<br/>Final Answer Generation]
+
+    %% Entry Flow
+    U -->|1| F
+    F -->|2| API
+    API -->|3| AG
+
+    %% Query Preparation
+    AG -->|4| QW
+    QW -->|5| AG
+
+    %% Tool Decision Phase
+    AG -->|6| LLM1
+    LLM1 -->|7| AG
+    AG -->|8| TOOLS
+
+    %% Retrieval Pipeline (linearized)
+    TOOLS -->|9| RET
+    RET -->|10| EMB
+    EMB -->|11| RET
+    RET -->|12| VS
+    VS -->|13| RET
+    RET -->|14| TOOLS
+
+    %% Final Answer
+    AG -->|15| LLM2
+    LLM2 -->|16| AG
+
+    %% Response Back
+    AG -->|17| API
+    API -->|18| F
+    F -->|19| U

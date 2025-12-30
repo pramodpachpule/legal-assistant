@@ -1,0 +1,27 @@
+sequenceDiagram
+  participant U as User
+  participant F as Frontend/API
+  participant AG as ToolCallingLegalAgent
+  participant QW as QueryRewriter
+  participant L1 as LLM (tools enabled)
+  participant T as Tool (get_legal_documents)
+  participant R as Retriever
+  participant VS as VectorStore
+  participant L2 as LLM (final call)
+
+  U->>F: submit query
+  F->>AG: forward query
+  AG->>QW: rewrite query
+  QW-->>AG: rewritten query
+  AG->>L1: first LLM call (tools enabled)
+  L1-->>AG: requests tool call (get_legal_documents)
+  AG->>T: execute tool (with timeout)
+  T->>R: run retrieval
+  R->>VS: query vector store
+  VS-->>R: matches
+  R-->>T: results
+  T-->>AG: tool results (as JSON)
+  AG-->>L2: final LLM call (tools disabled, with tool results in history)
+  L2-->>AG: final answer + citations
+  AG-->>F: return answer
+  F-->>U: deliver answer

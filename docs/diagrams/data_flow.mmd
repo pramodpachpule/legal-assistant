@@ -1,0 +1,22 @@
+flowchart TD
+  subgraph User_Flow
+    U[User Query]
+  end
+
+  U --> QW[Query Rewriter]
+  QW --> EMB[Query Embedding (batched, retried)]
+  EMB --> VS_QUERY[Vector Store Query]
+  VS_QUERY --> RET_MATCHES[Top-K Matches]
+  RET_MATCHES --> RERANK[Optional Re-ranker]
+  RERANK --> CONTEXT_ASSEMBLY[Context Assembly (token budget)]
+  CONTEXT_ASSEMBLY --> LLM[LLM (first call; tools enabled)]
+  LLM -->|tool request| TOOL_CALL[Tool: get_legal_documents]
+  TOOL_CALL --> RETRIEVER
+  RETRIEVER --> VS
+  TOOL_CALL -->|results| LLM_FINAL_PREP[Tool results appended as `tool` messages]
+  LLM_FINAL_PREP --> LLM_FINAL[LLM (final call; tools disabled)]
+  LLM_FINAL --> USER_RESPONSE[Answer + Inline Citations]
+
+  %% Notes:
+  %% - Retrieval respects section filters, min_score and dynamic top_k.
+  %% - Retrieval is bounded by timeouts; failures return empty results and are logged.

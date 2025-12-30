@@ -1,0 +1,9 @@
+[tool.ruff]
+line-length = 88
+# A conservative set of selected checks; modify as needed
+select = ["E", "F", "W", "C90", "I", "Q"]
+exclude = [".venv", "build", "dist", ".git", ".pytest_cache"]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
